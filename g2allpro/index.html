@@ -136,15 +136,9 @@ if (!isPS4) {
            script.onerror = onScriptError;
            document.head.appendChild(script);
        }
-       else if (fwNum === 14.00) {
+       else if (fwNum >= 14.00 && fwNum <= 14.02) {
            var script = document.createElement('script');
-           script.src = "1400.js";
-           script.onerror = onScriptError;
-           document.head.appendChild(script);
-       }
-       else if (fwNum === 14.02) {
-           var script = document.createElement('script');
-           script.src = "1402.js";
+           script.src = "1400_1402.js";
            script.onerror = onScriptError;
            document.head.appendChild(script);
        }
