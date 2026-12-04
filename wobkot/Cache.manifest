@@ -12,6 +12,7 @@ src/lapse.js
 src/thread.js
 src/worker.js
 src/ps4/impl.js
+src/ps4/afterglow.js
 src/ps4/payload.bin
 
 NETWORK:
