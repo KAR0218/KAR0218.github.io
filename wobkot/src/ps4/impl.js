@@ -699,7 +699,7 @@ const impl_map = {
         return webkit_base.add(0x2e5d4b);
       },
       get wk_MOV_QWORD_PTR_RDI_RSI_RET() {
-        return webkit_base.add(0xf28c0);
+        return webkit_base.add(0x5220);
       },
       get wk_PUSH_QWORD_PTR_RBX_JMP_QWORD_PTR_RAX() {
         return webkit_base.add(0x25d6988);
@@ -721,6 +721,9 @@ const impl_map = {
       get wk_MOV_RSP_RDI_RET() {
         return webkit_base.add(0x26293a8);
       },
+      get wk_PUSH_QWORD_PTR_RBX_JMP_QWORD_PTR_RAX() {
+        return webkit_base.add(0x25d6998);
+      }
     },
     0x50: {
       k_kl_lock: 0xe6c20,
