@@ -1,0 +1,148 @@
+<html>
+<head>
+<link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<title>Karo Host Auto Exploit nexHEN PS4 5.05 & 6.72 & (7.XX - 14.02) FW</title>
+<script>
+      if (window.applicationCache.status === 0) {window.location.replace("cache.html");}
+</script>
+</head>
+<body>
+<br>
+<h1 style='text-shadow: 4px 4px 4px black;font-size:30px;text-align:center;text-shadow: 4px 4px 4px black;color:yellow;'>Karo Host Auto Exploit nexHEN PS4 5.05 & 6.72 & (7.XX - 14.02) FW</h1>
+<h1 id=progress style='font-size:25px;text-align:center;text-shadow: 4px 4px 4px black;color:white;'>Jailbreaking....</h1><br>
+
+<div id=all class="content" >
+ 	    <div class="text" >
+ 	        <br><span style="text-shadow: 4px 4px 4px black;" class="yellow" >Designed, Compiled by :</span >&nbsp;&nbsp; <span style="text-shadow: 4px 4px 4px black;" class="hue" >Karo Sharifi</span>
+ 	        <br><br><br><br><span style="text-shadow: 4px 4px 4px black;" class="yellow" >Super Special Thanks To :</span >&nbsp;&nbsp; <a style="font-size:30px;text-align:center;text-shadow: 4px 4px 4px black;color:white;">Sleirsgoevy , Al Azif , ChendoChap , SiSTRo ,Abc ,Xalfia, Specter ,Znullptr ... </a>
+	    </div>
+</div>
+<script>
+var outputConsole = document.getElementById("progress");
+window.log = function (msg, color) {
+      if (color === undefined) color = "#cccccc";
+      outputConsole.innerHTML = '<span style="color:' + color + '">' + msg + '</span><br>';
+};
+window.logger = function (msg, color) {
+      if (color === undefined) color = "#cccccc";
+      outputConsole.innerHTML = '<span style="color:' + color + '">' + msg + '</span><br>';
+};
+window.addEventListener('error', function (event) {
+      var reason = event.error;
+      var msg = 'Unhandled error\n';
+      if (reason) {
+        msg += reason + '\n';
+        if (reason.sourceURL)
+          msg += reason.sourceURL;
+        if (reason.line)
+          msg += ':' + reason.line;
+        if (reason.column)
+          msg += ':' + reason.column;
+        if (reason.stack)
+          msg += '\n' + reason.stack;
+      } else {
+        msg += 'No error object';
+      }
+      alert(msg);
+      return true;
+});
+var uaFull = navigator.userAgent;
+var match = uaFull.match(/PlayStation 4[ /]([\d.]+)/i);
+var isPS4 = match !== null;
+var fwVersion = isPS4 ? match[1] : "Unknown";
+var fwNum = parseFloat(fwVersion);
+
+function onScriptError() {
+    progress.innerHTML = "Content not Found! - Clear Browser Data and Re-Install Cache ...";
+}
+
+if (!isPS4) {
+    document.addEventListener("DOMContentLoaded", () => {
+        progress.innerHTML = "Only for PS4 with Firmware 5.05 and 6.72 and 7.00 to 14.02";
+    });
+} else {
+        if (fwNum == 5.05 || fwNum == 5.07) {
+            var script = document.createElement('script');
+            script.src = "exploit5.js";
+            script.onload = function () {
+			try {
+				exploit();
+			} catch (error) {
+				window.log("Exploit error: " + error, "red");
+			}
+		};
+            script.onerror = onScriptError;
+            document.head.appendChild(script);
+        }
+		else if (fwNum === 6.72) {
+		progress.innerHTML = "Loading nexHEN v1.0.0 ...";
+		LoadedMSG = "nexHEN v1.0.0 Loaded ✔";
+		PLfile = "payload.bin";
+	
+		var script = document.createElement('script');
+		script.src = "exploit6.js";
+	
+		script.onload = function () {
+			try {
+				jailbreak672();
+			} catch (error) {
+				window.log("Exploit error: " + error, "red");
+			}
+		};
+	
+		script.onerror = onScriptError;
+		document.head.appendChild(script);
+		}
+        else if (fwNum >= 7.00 && fwNum <= 9.60) {
+            progress.innerHTML = "Loading nexHEN v1.0.0 ...";
+            var script = document.createElement('script');
+            script.src = "exploit7_9.js";
+            script.onload = function () {
+			try {
+				doJailBreak();
+			} catch (error) {
+				window.log("Exploit error: " + error, "red");
+			}
+		};
+            script.onerror = onScriptError;
+            document.head.appendChild(script);
+            
+        }
+        else if (fwNum >= 10.00 && fwNum <= 11.02) {
+            var script = document.createElement('script');script.src = "exploit10.js";script.onerror = onScriptError;
+            script.onload = function () {
+                setTimeout(function () {
+                    doJb();
+                }, 1000);
+            };
+            document.head.appendChild(script);
+        }
+        else if (fwNum >= 11.50 && fwNum <= 12.02) {
+           var script = document.createElement('script');
+           script.src = "1150_1202.js";
+           script.onerror = onScriptError;
+           document.head.appendChild(script);
+       }
+       else if (fwNum >= 12.50 && fwNum <= 13.00) {
+           var script = document.createElement('script');
+           script.src = "1250_13.js";
+           script.onerror = onScriptError;
+           document.head.appendChild(script);
+       }
+       else if (fwNum >= 13.02 && fwNum <= 13.52) {
+           var script = document.createElement('script');
+           script.src = "1302_1352.js";
+           script.onerror = onScriptError;
+           document.head.appendChild(script);
+       }
+       else if (fwNum >= 14.00 && fwNum <= 14.02) {
+           var script = document.createElement('script');
+           script.src = "1400_1402.js";
+           script.onerror = onScriptError;
+           document.head.appendChild(script);
+       }
+    }
+</script>
+</body>
+</html>
