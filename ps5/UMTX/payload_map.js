@@ -31,16 +31,17 @@ const payload_map = [
     //     supportedFirmwares: ["1.", "2.", "3.", "4.", "5."]
     // },
     {
-        displayTitle: "etaHEN",
-        description: "AIO HEN",
-        fileName: "etaHEN.elf",
-        author: "LightningMods, Buzzer, sleirsgoevy, ChendoChap, astrelsky, illusion, CTN, SiSTR0, Nomadic",
-        projectSource: "https://github.com/etaHEN/etaHEN",
-        binarySource: "https://github.com/etaHEN/etaHEN/releases/download/2.6B/etaHEN-2.6B.bin",
-        version: "2.6b",
+        displayTitle: "nexHEN v1.00",
+        description: "Unified PS4/PS5 Homebrew Enabler with native toolbox, payload and plugin management, cheats and system tools. PS5 ELF build",
+        fileName: "nexHEN-PS5.elf",
+        author: "ItsJokerZz",
+        projectSource: "https://github.com/ItsJokerZz/nexHEN",
+        binarySource: "https://github.com/ItsJokerZz/nexHEN/releases/tag/v1.00",
+        version: "1.00",
+        supportedFirmwares: ["3.", "4.", "5.", "6.", "7.", "8.", "9.", "10.","11.","12.","13.","14."],
         toPort: 9021
     },
-    {
+	{
         displayTitle: "ps5-kstuff-lite",
         description: "FPKG enabler",
         fileName: "kstuff.elf",
@@ -49,6 +50,16 @@ const payload_map = [
         binarySource: "https://github.com/EchoStretch/kstuff-lite/releases/tag/v1.09",
         version: "1.09 Beta",
         supportedFirmwares: ["3.", "4.", "5.", "6.", "7.", "8.", "9.", "10."],
+        toPort: 9021
+    },
+	{
+        displayTitle: "etaHEN",
+        description: "AIO HEN",
+        fileName: "etaHEN.elf",
+        author: "LightningMods, Buzzer, sleirsgoevy, ChendoChap, astrelsky, illusion, CTN, SiSTR0, Nomadic",
+        projectSource: "https://github.com/etaHEN/etaHEN",
+        binarySource: "https://github.com/etaHEN/etaHEN/releases/download/2.6B/etaHEN-2.6B.bin",
+        version: "2.6b",
         toPort: 9021
     },
     {
@@ -200,11 +211,11 @@ const payload_map = [
     {
         displayTitle: "Payload Manager",
         description: "Payload manager and autoloader. Web UI on port 8084.",
-        fileName: "pldmgr.elf",
+        fileName: "pldmgr_v0.6.6.elf",
         author: "PLK",
         projectSource: "",
         binarySource: "",
-        version: "0.5.1",
+        version: "0.6.6",
         toPort: 9021
     },
     {
