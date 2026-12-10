@@ -1,6 +1,6 @@
 /* generated for Relapse - payload menu */
 window.PAYLOAD_TILES = [
-    {"title": "nexHEN v1.00", "description": "Unified PS4/PS5 Homebrew Enabler with native toolbox, payload and plugin management, cheats and system tools. PS5 ELF build.", "name": "nexHEN-PS5.elf", "info": "nexHEN-PS5.elf - ItsJokerZz", "key": "nexhen-ps5"},
+    {"title": "nexHEN v1.05", "description": "Unified PS4/PS5 Homebrew Enabler with native toolbox, payload and plugin management, cheats and system tools. PS5 ELF build.", "name": "nexHEN-PS5.elf", "info": "nexHEN-PS5.elf - ItsJokerZz", "key": "nexhen-ps5"},
     {"title": "OnionHEN 0.9 | kstuff-1.15-dr-test3-stable", "description": "Homebrew enabler and Toolbox for jailbroken PS5 consoles, built on etaHEN. Version v0.9 with kstuff-1.15-dr-test3-stable", "name": "OnionHEN.elf", "info": "OnionHEN.elf - aydencharles", "key": "onionhen"},
 	{"title": "etaHEN 2.6B", "description": "AIO Homebrew enabler with etaHEN Toolbox, plugins, Kstuff, FTP and payload support. Beta 2.6", "name": "etaHEN.elf", "info": "etaHEN.elf - LightningMods", "key": "etahen"},
     {"title": "OnionHEN v0.9.0 | kstuff 1.11", "description": "Homebrew enabler and Toolbox for jailbroken PS5 consoles, built on etaHEN. Version v0.9.0 with kstuff-lite Version v1.11", "name": "OnionHENk1.11.elf", "info": "OnionHENk1.11.elf - aydencharles", "key": "onionhen1.11"},
