@@ -31,13 +31,13 @@ const payload_map = [
     //     supportedFirmwares: ["1.", "2.", "3.", "4.", "5."]
     // },
     {
-        displayTitle: "nexHEN v1.00",
+        displayTitle: "nexHEN v1.05",
         description: "Unified PS4/PS5 Homebrew Enabler with native toolbox, payload and plugin management, cheats and system tools. PS5 ELF build",
         fileName: "nexHEN-PS5.elf",
         author: "ItsJokerZz",
         projectSource: "https://github.com/ItsJokerZz/nexHEN",
-        binarySource: "https://github.com/ItsJokerZz/nexHEN/releases/tag/v1.00",
-        version: "1.00",
+        binarySource: "https://github.com/ItsJokerZz/nexHEN/releases/tag/v1.05",
+        version: "1.05",
         supportedFirmwares: ["3.", "4.", "5.", "6.", "7.", "8.", "9.", "10.","11.","12.","13.","14."],
         toPort: 9021
     },
