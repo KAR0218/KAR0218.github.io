@@ -99,11 +99,9 @@ if (!isPS4) {
             var script = document.createElement('script');
             script.src = "exploit7_9.js";
             script.onload = function () {
-			try {
-				doJailBreak();
-			} catch (error) {
-				window.log("Exploit error: " + error, "red");
-			}
+			setTimeout(function () {
+                    doJailBreak();
+                }, 1000);
 		};
             script.onerror = onScriptError;
             document.head.appendChild(script);
