@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" manifest="Cache.manifest">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Afterglow-Afunix · PS4 14.04</title>
+    <script>
+      if (window.applicationCache.status === 0) {window.location.replace("cache.html");}
+    </script>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { min-height: 100%; background: #000; color: #fff; font: 14px/1.7 "Courier New", Courier, monospace; }
+      #brand { padding: 18px 24px; border: 0; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: #444; display:flex; align-items:center; }
+      #brand img { width:24px; height:24px; border-radius:50%; margin-right:12px; background:#fff; }
+
+      #spin { position: fixed; top: calc(50% + 20px); left: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 4px solid #1a1a1a; border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      #msg { position: fixed; top: 50%; left: 0; right: 0; transform: translateY(-50%); text-align: center; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: #f44; display: none; }
+
+      #success {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        text-align: center;
+        padding: 0 24px;
+      }
+      #success-check {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+      }
+      #success-check svg {
+        width: 38px;
+        height: 38px;
+        stroke: #000;
+        stroke-width: 3.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      #success-check svg polyline {
+        stroke-dasharray: 50;
+        stroke-dashoffset: 50;
+        animation: drawCheck 0.35s ease 0.3s forwards;
+      }
+      #success-label {
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: #0f0;
+        animation: fadeUp 0.4s ease 0.2s both;
+      }
+      #success-sub {
+        font-size: 11px;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        color: #555;
+        animation: fadeUp 0.4s ease 0.35s both;
+      }
+      @keyframes popIn {
+        0%   { transform: scale(0); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      @keyframes drawCheck {
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes fadeUp {
+        0%   { opacity: 0; transform: translateY(10px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      #wrap { padding: 0; }
+      #state, #out { display: none; }
+
+      body.done  #spin,
+      body.fail  #spin  { display: none; }
+
+      body.done  #success { display: flex; }
+      body.fail  #msg     { display: block; }
+
+      body.log   #spin,
+      body.log   #msg,
+      body.log   #success { display: none; }
+      body.log   #wrap    { padding: 24px; }
+      body.log   #state   { display: block; font-size: 16px; font-weight: bold; margin-bottom: 12px; letter-spacing: .1em; }
+      body.log   #out     { display: block; white-space: pre-wrap; font: 12px/1.5 "Courier New", Courier, monospace; background: #050505; border: 0; padding: 14px; height: calc(100vh - 110px); overflow: auto; }
+
+      .ok   { color: #0f0; }
+      .bad  { color: #f44; }
+      .warn { color: #fc0; }
+      code  { color: #fff; background: #222; padding: 2px 4px; }
+    </style>
+  </head>
+  <body>
+      <div id="brand">Afterglow-Afunix <span style="color:#666;margin-left:12px">PS4 · 14.04</span></div>
+
+    <div id="spin"></div>
+    <div id="msg">Restart your console</div>
+
+    <div id="success">
+      <div id="success-check">
+        <svg viewBox="0 0 24 24">
+          <polyline points="4,13 9,18 20,7" />
+        </svg>
+      </div>
+      <div id="success-label">Jailbreak Successful</div>
+    </div>
+
+    <div id="wrap"><div id="state"></div><div id="out"></div></div>
+
+    <script type="module">
+      /*
+       * Afterglow-Afunix PS4 14.04
+       * All runtime settings are embedded here. No query-string/hash parsing.
+       * GoldHEN is the fixed payload and is loaded from ./payload.bin.
+       */
+      window.__gr1404Config = Object.freeze({
+        firmware: "14.04",
+        h1: "0",
+        repl: "1",
+        verbose: "1",
+        slots: "5000000",
+        primattempts: "3",
+        strict: "1",
+        probes: "16",
+        payload: "goldhen",
+        patch: "1",
+        log: "0",
+        telemetry: "0"
+      });
+      window.selectedPayload = "goldhen";
+
+      var fwMatch = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+      var detectedFirmware = null;
+      if (fwMatch) {
+        var fwMinor = parseInt(fwMatch[2], 16).toString(16);
+        if (fwMinor.length < 2) fwMinor = "0" + fwMinor;
+        detectedFirmware = fwMatch[1] + "." + fwMinor;
+      }
+
+      function loaderError() {
+        document.body.className = "fail";
+        var m = "Loader files unavailable. Reconnect Wi-Fi and reload index.html to refresh the cache.";
+        document.getElementById("msg").textContent = m;
+      }
+
+      if (detectedFirmware !== "14.04") {
+        document.body.className = "fail";
+        document.getElementById("msg").textContent =
+          "This host is configured for PS4 firmware 14.04 only.";
+      } else {
+        document.getElementById("state").textContent = "Afterglow-Afunix · PS4 14.04 · GoldHEN";
+        import("./js/jb.js").catch(loaderError);
+      }
+    </script>
+
+
+  </body>
+</html>

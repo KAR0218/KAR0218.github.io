@@ -1,0 +1,20 @@
+CACHE MANIFEST
+# Afterglow-Afunix PS4 14.04 - 16-12-206
+
+CACHE:
+./
+index.html
+payload.bin
+rpc_worker.js
+js/jb.js
+js/chain_afunix.js
+js/core.js
+js/mem.js
+js/int64.js
+js/ps4_offsets.js
+js/rpc_worker.js
+js/stages/01_fire_bh.js
+js/stages/02_hen_def.js
+
+NETWORK:
+*
