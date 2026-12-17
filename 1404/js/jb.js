@@ -26,9 +26,9 @@ const params = {
   }
 };
 const STOP_BEFORE_DOUBLE = params.get("stop") === "beforedouble";
-const QUIET_1404 =
-  typeof window.__gr1404Query === "string" &&
-  params.get("telemetry") !== "1";
+// This host uses embedded configuration only. Telemetry is opt-in and
+// must remain disabled unless explicitly enabled in __gr1404Config.
+const QUIET_1404 = params.get("telemetry") !== "1";
 
 function post(tag, detail) {
   if (QUIET_1404) return;
