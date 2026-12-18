@@ -1,51 +1,13 @@
 (function () {
-  // ===================================================================
-  // H4 -- the 14.04 HEN loader for the zrm page.
-  //
-  // Same five calls as the proven 14.02 route (HENBIN/HENRWX/HENCOPY/
-  // HENCHECK/HENGO), with ONE difference that matters: the allowlist is
-  // rebuilt from OUR blob, measured offline against hen.bin itself, not
-  // inherited from the 14.02 profile. The 1402 gates would all FAIL here
-  // and failing them would be the correct answer -- 1404 is a different
-  // build with its own dispatcher arms.
-  //
-  // MEASURED on E:\Ps4-expoit\1404hen\hen.bin, 574,304 B,
-  // sha256 286b451f..ebb1b, head e9 8b 59 00 00 -> entry 0x5990, 9 chunks:
-  //      0x59db   66 2d da 01 66 3d a2 03   sub ax,0x1da ; cmp ax,0x3a2
-  //                                         (the range top is 474+930 = 1404,
-  //                                          the 1402 form 0x3a0 is GONE)
-  //      0x1266c  66 81 ff 7c 05            cmp di,0x57c      (1402 @0x1265e)
-  //      0x2720   66 81 7c 24 16 7c 05      cmp [rsp+0x16],0x57c  (@0x2713)
-  //      0x3b4c   66 81 fe 7c 05            cmp si,0x57c      (@0x3b41)
-  //      0x51e9   66 41 81 fe 7c 05         cmp r14w,0x57c    (@0x51dd)
-  //      0xc8c0   "[HEN]"                   the config tag
-  //   no "[GoldHEN]" anywhere, "/data" present at 0xb7b0, and the
-  //   restart-suppression codegen is absent in BOTH the 1402 and the 1404
-  //   form, so HEN may restart ShellUI itself.
-  //
-  // Each 1404 arm sits a few bytes AFTER its 1402 sibling, which is what a
-  // correctly added `case 1404:` looks like in the compiled switch. Five
-  // independent arms is a much stronger identity check than a hash alone,
-  // because it says the port is IN the code path, not merely in the file.
-  //
-  // NOTHING IS LAUNCHED HERE. H4.go() is a separate call.
-  // ===================================================================
-  var H = { bin: null, map: null, fd: -1, size: 0x200000, done: 0,
+  // H4 -- generic 14.04 payload loader.
+  // The payload file path is supplied exclusively by index.html through
+  // window.__gr1404Config.payloadUrl. No binary allowlist is applied.
+  var H = { bin: null, map: null, fd: -1, size: 0, done: 0,
             ready: false, started: false, entry: 0, chunks: 0, kind: "hen" };
+  var PAGE = 0x1000, BSS_GUARD = 0x4000;
   window.H4 = H;
 
   var CH = 0x10000;
-  var PROFILES = {
-    goldhen: {
-      url: "payload.bin",
-      bytes: 324984,
-      entry: 0x16ab,
-      chunks: 5,
-      sum: 0x26387a2,
-      sha: "7d5985ae6ffd22d66f2a25dd56d0ce3212f87fdd4e67bd7d309401bba2991870",
-    },
-  };
-
   function L(tag, d){
     try {
       if (typeof window.__gr1404Log === "function")
@@ -55,98 +17,85 @@
   function hx2(v){ return (v < 16 ? "0" : "") + v.toString(16); }
   function E(){ var r = callAddr(libkernelBase.add32(off.k__error));
                 return p.read4(new int64(r.lo, r.hi)) | 0; }
-  function at(b, o, pat){
-    if (o + pat.length > b.length) return false;
-    for (var i = 0; i < pat.length; i++) if (b[o + i] !== pat[i]) return false;
-    return true;
-  }
-  function findB(b, pat, from){
-    for (var i = from || 0; i + pat.length <= b.length; i++) {
-      var k = 0; while (k < pat.length && b[i + k] === pat[k]) k++;
-      if (k === pat.length) return i;
-    }
-    return -1;
-  }
-  function A(s){ var a = []; for (var i = 0; i < s.length; i++)
-                   a.push(s.charCodeAt(i) & 0xff); return a; }
+
 
   H.load = function (kind) {
-    kind = (kind === "goldhen") ? "goldhen" : "hen";
-    var prof = PROFILES[kind];
+    kind = String(kind || "payload");
     H.kind = kind;
-    var x = new XMLHttpRequest();
-    x.open("GET", prof.url, false);
-    x.overrideMimeType("text/plain; charset=x-user-defined");
-    x.send(null);
-    var t = x.responseText, n = t.length;
-    var b = new Uint8Array(n);
-    for (var i = 0; i < n; i++) b[i] = t.charCodeAt(i) & 0xff;
-    H.bin = b;
-    var rel = (b[1] | (b[2] << 8) | (b[3] << 16) | (b[4] << 24)) | 0;
-    H.entry = (5 + rel) >>> 0;
-    H.chunks = Math.ceil(n / CH);
-    var sum = 0; for (var j = 0; j < n; j++) sum = (sum + b[j]) >>> 0;
-    var head = ""; for (var k = 0; k < 6; k++) head += hx2(b[k]);
+    var cfg = window.__gr1404Config || {};
+    var url = cfg.payloadUrl;
+    if (typeof url !== "string" || !url.length)
+      return Promise.reject(new Error("payloadUrl is not defined in index.html"));
 
-    var g;
-    if (kind === "goldhen") {
-      g = {
-        bytes:       (n === prof.bytes),
-        head_e9:     (b[0] === 0xe9),
-        entry:       (H.entry === prof.entry),
-        chunks:      (H.chunks === prof.chunks),
-        sum:         (sum === prof.sum),
-        kexecCall:   at(b, 0x16cd, [0xbf,0x0b,0x00,0x00,0x00,0x31,0xc0,0xe8,0xca,0x01,0x00,0x00]),
-        syscallStub: at(b, 0x18a3, [0x48,0x31,0xc0,0x49,0x89,0xca,0x0f,0x05,0xc3]),
-        goldTag:     (findB(b, A("[GoldHEN]")) === 0x4f263),
-        alreadyTag:  (findB(b, A("GoldHEN is already loaded!")) === 0x4f373),
-        noHen:       (findB(b, A("[HEN]")) < 0)
+    // Async binary transfer: avoid responseText + per-byte character conversion.
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest(), settled = false, lastProgress = 0;
+      function fail(message) {
+        if (settled) return;
+        settled = true;
+        try { x.abort(); } catch (e) { }
+        reject(new Error(message));
+      }
+      x.open("GET", url, true);
+      x.responseType = "arraybuffer";
+      x.timeout = 120000;
+      x.onprogress = function (ev) {
+        if (ev && ev.lengthComputable &&
+            (ev.loaded - lastProgress >= 0x100000 || ev.loaded === ev.total)) {
+          lastProgress = ev.loaded;
+          L("PROGRESS", ev.loaded + "/" + ev.total + " bytes");
+        }
       };
-    } else {
-      g = {
-        bytes:      (n === prof.bytes),
-        head_e9:    (b[0] === 0xe9),
-        entry:      (H.entry === prof.entry),
-        chunks:     (H.chunks === prof.chunks),
-        range1404:  at(b, 0x59db, [0x66,0x2d,0xda,0x01,0x66,0x3d,0xa2,0x03]),
-        range1402:  (findB(b, [0x66,0x2d,0xda,0x01,0x66,0x3d,0xa0,0x03]) < 0),
-        cmpdi1404:  at(b, 0x1270c, [0x66,0x81,0xff,0x7c,0x05]),
-        cmpdi1402:  at(b, 0x126fe, [0x66,0x81,0xff,0x7a,0x05]),
-        patchdisp:  at(b, 0x2720,  [0x66,0x81,0x7c,0x24,0x16,0x7c,0x05]),
-        cmpsi1404:  at(b, 0x3b4c,  [0x66,0x81,0xfe,0x7c,0x05]),
-        cmpr14w:    at(b, 0x51e9,  [0x66,0x41,0x81,0xfe,0x7c,0x05]),
-        henTag:     (findB(b, A("[HEN]")) === 0xc960),
-        noGold:     (findB(b, A("[GoldHEN]")) < 0),
-        dataPath:   (findB(b, A("/data")) === 0xb850),
-        mmap1404:   (findB(b, [0x48,0x8d,0xb2,0xc0,0x39,0x3b,0x00]) >= 0),
-        noSuppress: (findB(b, [0x40,0x0f,0x95,0xc5,0x66,0x41,0x81,0xfc,
-                               0x7c,0x05,0x0f,0x95,0xc0,0x21,0xc5]) < 0)
+      x.onerror = function () { fail("Payload request failed (network error): " + url); };
+      x.ontimeout = function () { fail("Payload request timed out after 120s: " + url); };
+      x.onabort = function () { fail("Payload request was aborted: " + url); };
+      x.onload = function () {
+        if (settled) return;
+        if (x.status !== 200 && x.status !== 0) {
+          fail("Payload request failed: HTTP " + x.status + " (" + url + ")");
+          return;
+        }
+        if (!(x.response instanceof ArrayBuffer) || !x.response.byteLength) {
+          fail("Payload is empty or browser did not return an ArrayBuffer: " + url);
+          return;
+        }
+        var b = new Uint8Array(x.response), n = b.byteLength;
+        H.bin = b;
+        // Reserve the binary plus the existing zero-filled BSS verification tail.
+        H.size = Math.ceil((n + BSS_GUARD) / PAGE) * PAGE;
+        var rel = (b[1] | (b[2] << 8) | (b[3] << 16) | (b[4] << 24)) | 0;
+        H.entry = (5 + rel) >>> 0;
+        H.chunks = Math.ceil(n / CH);
+        var sum = 0;
+        for (var j = 0; j < n; j++) sum = (sum + b[j]) >>> 0;
+        var head = "";
+        for (var k = 0; k < Math.min(6, n); k++) head += hx2(b[k]);
+        H.sum = sum;
+        H.done = 0; H.ready = false; H.map = null;
+        L("LOAD", "kind=" + kind + " url=" + url + " status=" + x.status
+          + " len " + n + " mapSize 0x" + H.size.toString(16)
+          + " head " + head + " entry 0x" + H.entry.toString(16)
+          + " chunks " + H.chunks + " sum 0x" + sum.toString(16)
+          + " loaded (async ArrayBuffer)");
+        settled = true;
+        resolve(JSON.stringify({ step: "load", kind: kind, url: url,
+          status: x.status, bytes: n, mapSize: H.size,
+          head: head, entry: "0x" + H.entry.toString(16), chunks: H.chunks,
+          sum: "0x" + sum.toString(16), passed: true, validation: "none" }));
       };
-    }
-    var fails = [];
-    for (var kk in g) if (!g[kk]) fails.push(kk);
-    H.gates = g; H.gatesPassed = (fails.length === 0);
-    H.sum = sum;
-    L("LOAD", "kind=" + kind + " url=" + prof.url + " status=" + x.status
-      + " len " + n + " head " + head + " entry 0x" + H.entry.toString(16)
-      + " chunks " + H.chunks + " sum 0x" + sum.toString(16)
-      + " gates " + (Object.keys(g).length - fails.length) + "/"
-      + Object.keys(g).length
-      + (fails.length ? ("  FAILED: " + fails.join(",")) : "  ALL PASS"));
-    return JSON.stringify({ step: "load", kind: kind, url: prof.url,
-      status: x.status, bytes: n, head: head,
-      entry: "0x" + H.entry.toString(16), chunks: H.chunks,
-      sum: "0x" + sum.toString(16), gates: g, failed: fails,
-      passed: H.gatesPassed, sha_expected: prof.sha });
+      try { x.send(null); }
+      catch (e) { fail("Payload request could not start: " + (e && e.message ? e.message : e)); }
+    });
   };
 
   // NOTE: the METHOD is mapit(); H.map stays the ADDRESS.
   // Naming both `map` made H.check() dereference a function
   // whenever it ran before the mapping existed.
   H.mapit = function () {
-    if (!H.bin) return "run H4.load() first";
+    if (!H.bin || !H.size) return "run H4.load() first";
     if (H.map) return "already mapped at " + H.map;
-    if (!H.gatesPassed) return "the allowlist did not pass -- refusing to map";
+    if (H.size < H.bin.length + BSS_GUARD || (H.size % PAGE) !== 0)
+      return "invalid dynamic mapping size";
     // jitshm_create (533) answers EPERM at uid 1 -- MEASURED this boot, this
     // process: rc -1 errno 1. Also MEASURED this boot, same process:
     //   mmap(0, 0x4000, RWX, MAP_ANON|MAP_PRIVATE, -1, 0) -> 0x2007fc000 errno 0
