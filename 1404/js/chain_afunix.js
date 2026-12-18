@@ -375,20 +375,7 @@ function makeRpc(worker) {
             : (kpatchName ? "NOT LOADED (" + kpatchName + ") -- stage 9 will not run"
                           : "no firmware key, so no blob name -- stage 9 will not run"));
 
-        let payload = null;
-        try {
-            if (!H1_SAFE) {
-                const prsp = await fetch("payload.bin");
-                if (prsp.ok) payload = new Uint8Array(await prsp.arrayBuffer());
-            }
-        } catch (e) {
-            mark("PAYLOAD-FETCH-FAILED", (e && e.message) ? e.message : String(e));
-        }
-        mark("PAYLOAD-BLOB", payload
-            ? "bytes=" + payload.length + " head=" + hexBytes(payload.subarray(0, 12))
-                + (payload[0] === 0xe9 ? " entry=e9-jmp-rel32"
-                                       : " entry=NOT-e9")
-            : "NOT LOADED -- stage 10 will not run");
+        // Payload loading is handled exclusively by the H4 XHR loader below.
 
         const ITERS = params.has("iters") ? parseInt(params.get("iters"), 10) : 400;
         const SPRAY_NUM = params.has("spray")
@@ -398,9 +385,6 @@ function makeRpc(worker) {
 
         const PATCH_SETTLE = params.has("patchsettle")
             ? parseInt(params.get("patchsettle"), 10) : 2000;
-        const PAYLOAD_SETTLE = params.has("payloadsettle")
-            ? parseInt(params.get("payloadsettle"), 10) : 2000;
-
         let settleTs = null;
         function settle(ms) {
             if (!(ms > 0) || !settleTs) return;
@@ -18899,7 +18883,7 @@ function makeRpc(worker) {
                     + 'verdict:(window.__SR&&window.__SR.VERDICT)||null});})()',
                     ['"verdict":"SAFE-TO-DIE"']],
                 [payloadLabel + " loader", "js/stages/02_hen_def.js", null, ["H4 ready"]],
-                ["payload allowlist", null, "H4.load('" + payloadKind + "')", ['"passed":true']],
+                ["payload load", null, "H4.load('" + payloadKind + "')", ['"passed":true']],
                 ["map RWX + copy", null, "H4.mapit()", ['"spotBad":0']],
                 ["byte read-back", null, "H4.check()", ['"ready":true']],
                 ["launch", null, "H4.go('LAUNCH')", ['"started":true']],
@@ -18940,7 +18924,14 @@ function makeRpc(worker) {
                     td: td ? { closed: td.closed, nb_closed: td.nb_closed, EXC: td.EXC || null } : null,
                 };
             };
+            // Keep only stage milestones and actionable diagnostics in the
+            // on-screen log. The detailed per-attempt CK trace is intentionally
+            // suppressed; it remains available by re-enabling verbose logging.
+            const CK_LOG_KEEP = /^(?:H4-|AA\d+-(?:BOOT|FATAL|HALT|MAP-OK|PLAN-OK|SR-VERDICT|SR-STOP|SR-EXC|GATE-VERDICT|WPRE-FAIL|WRAP-ABORT|WRAP-HALT|TRIPLE-DONE|FREEB-HALT|WMAP-HALT|KERNEL-HIT|CRED-HIT|ELF-HIT|R1-TIMEOUT|R-WIN-FAIL|R-WIN|R-UCRED|R-ROOT|DX-VERDICT|R-NOWRITE|R-NOPROC|KX0-HUNT-ERR|KX9-VERDICT|KX9-ALREADY|KXW-REFUSED|KXW5-VERDICT|KX-EXC|KX-SKIP|PHYS-READ|EXC|TEARDOWN|DRAIN|NO-CLOSE|CLOSE|NB-CLOSE|NB-DONE|TEARDOWN-EXC|END))$/;
+            const CK_LOG_ERROR = /(?:FAIL|FATAL|HALT|EXC|ABORT|TIMEOUT|REFUSED|MISMATCH|ERROR)/i;
             window.__gr1404Log = function (tag, detail) {
+                const tagText = String(tag);
+                if (!CK_LOG_KEEP.test(tagText) && !CK_LOG_ERROR.test(tagText)) return;
                 markQuiet(tag, detail);
                 if (ckBuf) {
                     const s = tag + (detail == null || detail === "" ? "" : "  " + detail);
@@ -22109,203 +22100,8 @@ function makeRpc(worker) {
                                         ? e.message : String(e));
                                 }
 
-                                const MAP_PRIVATE = 2, MAP_ANONYMOUS = 0x1000;
-                                if (!kpatched) {
-                                    mark("PAYLOAD-SKIPPED", "reason=kpatch-incomplete");
-                                }
-                                if (!payload) {
-                                    mark("PAYLOAD-NONE", "payload.bin was not loaded");
-                                }
-
-                                if (payload && params.get("payload") === "0")
-                                    mark("PAYLOAD-SKIPPED", "reason=payload=0");
-                                else if (payload && (kpatched || params.get("payload") === "1"))
-                                    try {
-                                    state("stage 10: loading the payload...", "warn");
-
-                                    const psize = (payload.length + 0x3fff) & ~0x3fff;
-                                    const pr = PROT_READ | PROT_WRITE | PROT_EXEC;
-                                    const em = scAny(SYS9.mmap, 0, psize, pr,
-                                        MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-                                    const entry = new int64(em.lo, em.hi);
-                                    mark("PAYLOAD-MAP", "mmap(0, 0x" + psize.toString(16)
-                                        + ", rwx, PRIVATE|ANON) = " + entry);
-                                    const entryOk = em.i32 !== -1
-                                        && !(entry.low === 0 && entry.hi === 0);
-                                    check("the payload has " + payload.length
-                                        + " bytes of anonymous RWX to live in",
-                                        entryOk, entryOk ? "" : "mmap refused");
-
-                                    if (entryOk) {
-
-                                        const tCopy = Date.now();
-                                        for (let o = 0; o < payload.length; o += 8) {
-                                            let lo = 0, hi = 0;
-                                            for (let k = 0; k < 4; ++k)
-                                                lo |= (payload[o + k] || 0) << (8 * k);
-                                            for (let k = 0; k < 4; ++k)
-                                                hi |= (payload[o + 4 + k] || 0) << (8 * k);
-                                            p.write8(entry.add32(o),
-                                                new int64(lo >>> 0, hi >>> 0));
-                                        }
-                                        const copyMs = Date.now() - tCopy;
-                                        const tVer = Date.now();
-                                        let bad = -1;
-                                        for (let o = 0; o < payload.length && bad < 0;
-                                             o += 8) {
-                                            const w = p.read8(entry.add32(o));
-                                            for (let k = 0; k < 8; ++k) {
-                                                const want = payload[o + k];
-                                                if (want === undefined) continue;
-                                                const got = k < 4
-                                                    ? (w.low >>> (8 * k)) & 0xff
-                                                    : (w.hi >>> (8 * (k - 4))) & 0xff;
-                                                if (got !== want) { bad = o + k; break; }
-                                            }
-                                        }
-                                        const verMs = Date.now() - tVer;
-                                        mark("PAYLOAD-COPY", payload.length
-                                            + " bytes to " + entry + " in " + copyMs
-                                            + " ms, verified in " + verMs + " ms"
-                                            + (bad < 0 ? "" : "  MISMATCH at +0x"
-                                                + bad.toString(16)));
-                                        check("byte-payload-rwx"
-                                            + "memory", bad < 0,
-                                            bad < 0 ? "read back through the same "
-                                                + "primitive that wrote it" : "");
-
-                                        const PTHREAD_CREATE_RVA = 0x2068;
-                                        const cand = webkitBase.add32(PTHREAD_CREATE_RVA);
-                                        const cb = [];
-                                        for (let i = 0; i < 16; ++i)
-                                            cb.push(p.read1(cand.add32(i)));
-                                        mark("PTHREAD-BYTES", cand + " (webkit+0x"
-                                            + PTHREAD_CREATE_RVA.toString(16) + ") reads "
-                                            + hexBytes(cb));
-
-                                        const alt = libkernelBase.add32(PTHREAD_CREATE_RVA);
-                                        const ab = [];
-                                        for (let i = 0; i < 16; ++i)
-                                            ab.push(p.read1(alt.add32(i)));
-                                        mark("PTHREAD-BYTES-ALT", alt + " (libkernel+0x"
-                                            + PTHREAD_CREATE_RVA.toString(16) + ") reads "
-                                            + hexBytes(ab));
-
-                                        let target = null, how = "";
-                                        if (cb[0] === 0xff && cb[1] === 0x25) {
-
-                                            const rel = (cb[2] | (cb[3] << 8)
-                                                | (cb[4] << 16) | (cb[5] << 24)) | 0;
-                                            const got = rel >= 0 ? cand.add32(6 + rel)
-                                                : cand.add32(6).sub32(-rel);
-                                            const fn2 = p.read8(got);
-                                            const nearK = fn2.hi === libkernelBase.hi;
-                                            const nearW = fn2.hi === webkitBase.hi;
-                                            mark("PTHREAD-THUNK", "jmp qword [rip"
-                                                + (rel < 0 ? "" : "+") + rel + "]  GOT "
-                                                + got + " -> " + fn2
-                                                + (nearK ? "  (libkernel+0x"
-                                                    + ((fn2.low - libkernelBase.low) >>> 0)
-                                                        .toString(16) + ")"
-                                                 : nearW ? "  (webkit+0x"
-                                                    + ((fn2.low - webkitBase.low) >>> 0)
-                                                        .toString(16) + ")" : ""));
-                                            if (fn2.hi > 0 && (fn2.low & 7) === 0
-                                                || nearK || nearW) {
-                                                target = cand; how = "import thunk";
-                                            }
-                                        } else if (cb[0] === 0xf3 && cb[1] === 0x0f
-                                            && cb[2] === 0x1e && cb[3] === 0xfa) {
-                                            target = cand; how = "endbr64 prologue";
-                                        } else if (cb[0] === 0x55
-                                            || (cb[0] === 0x48 && cb[1] === 0x83)
-                                            || (cb[0] === 0x41 && cb[1] === 0x57)) {
-                                            target = cand; how = "function prologue";
-                                        }
-
-                                        if (off.wk___imp_pthread_create !== undefined
-                                            && off.k_pthread_create !== undefined) {
-                                            const slot = webkitBase.add32(
-                                                off.wk___imp_pthread_create);
-                                            const fnT = p.read8(slot);
-                                            const expect = libkernelBase.add32(
-                                                off.k_pthread_create);
-                                            const agree = sameI64(fnT, expect);
-                                            mark("PTHREAD-TABLE", "GOT slot " + slot
-                                                + " -> " + fnT + "   libkernel+0x"
-                                                + off.k_pthread_create.toString(16)
-                                                + " = " + expect
-                                                + (agree ? "   AGREE" : "   DISAGREE"
-                                                    + " -- not using it"));
-                                            if (agree) {
-                                                target = expect;
-                                                how = "offsets table, GOT slot "
-                                                    + "cross-checked against "
-                                                    + "libkernel's own RVA";
-                                            }
-                                        }
-
-                                        const forced = params.get("forcepthread") === "1";
-                                        check("pthread_create was identified",
-                                            !!target,
-                                            target ? how + " -- calling it"
-                                                : "neither a thunk nor a prologue. The "
-                                                + "payload stays mapped at " + entry
-                                                + " and is NOT launched. Read "
-                                                + "PTHREAD-BYTES above and fix the "
-                                                + "offset, or ?forcepthread=1.");
-
-                                        if (!target && forced) {
-                                            target = cand; how = "forced";
-                                            mark("PTHREAD-FORCED", "?forcepthread=1 -- "
-                                                + "calling " + cand + " anyway");
-                                        }
-
-                                        if (target && bad < 0) {
-                                            const thr = alloc(8);
-                                            thr.u8.fill(0);
-                                            const rc = callAddr(target, thr.addr, 0,
-                                                entry, 0).i32;
-                                            const handle = new int64(
-                                                thr.dv.getUint32(0, true),
-                                                thr.dv.getUint32(4, true));
-                                            let tid = null;
-                                            if (handle.hi > 0) tid = p.read8(handle);
-                                            mark("PTHREAD-CREATE", "pthread_create(&t, "
-                                                + "0, " + entry + ", 0) = " + rc
-                                                + "   handle=" + handle
-                                                + "   id=" + (tid || "?"));
-                                            const launched = rc === 0 && handle.hi > 0;
-                                            check("payload-thread-created",
-                                                launched, launched
-                                                    ? "pthread_create returned 0 and "
-                                                    + "wrote back a thread handle"
-                                                    : "returned " + rc);
-                                            payloadRunning = launched;
-                                            if (launched)
-                                                mark("PAYLOAD-RUNNING", "bytes="
-                                                    + payload.length + " entry="
-                                                    + entry);
-
-                                                if (PAYLOAD_SETTLE > 0) {
-                                                    mark("PAYLOAD-SETTLE",
-                                                        "ms=" + PAYLOAD_SETTLE);
-                                                    settle(PAYLOAD_SETTLE);
-                                                    mark("PAYLOAD-ALIVE",
-                                                        "getpid=" + scAny(SYS.getpid).i32
-                                                        + " after=" + PAYLOAD_SETTLE + "ms");
-                                                }
-                                        } else if (!target) {
-                                            mark("PAYLOAD-MAPPED-NOT-LAUNCHED",
-                                                "the payload is at " + entry
-                                                + " with RWX and verified byte for "
-                                                + "byte. Only the launch is missing.");
-                                        }
-                                    }
-                                } catch (e) {
-                                    mark("PAYLOAD-THREW", (e && e.message)
-                                        ? e.message : String(e));
-                                }
+                                // Legacy stage-10 payload.bin fetch/map/launch path removed.
+                                // H4.load(kind) is the sole payload loader for this host.
                                 }
                             }
                             }
