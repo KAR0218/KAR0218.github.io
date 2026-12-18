@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Afterglow-Afunix · PS4 14.04</title>
+    <title>Afterglow-Afunix PS4 14.04</title>
     <script>
       if (window.applicationCache.status === 0) {window.location.replace("cache.html");}
     </script>
@@ -55,7 +55,7 @@
         animation: drawCheck 0.35s ease 0.3s forwards;
       }
       #success-label {
-        font-size: 22px;
+        font-size: 25px;
         font-weight: bold;
         letter-spacing: .15em;
         text-transform: uppercase;
@@ -94,8 +94,26 @@
       body.log   #msg,
       body.log   #success { display: none; }
       body.log   #wrap    { padding: 24px; }
-      body.log   #state   { display: block; font-size: 16px; font-weight: bold; margin-bottom: 12px; letter-spacing: .1em; }
+      body.log   #state   { display: block; font-size: 20px; font-weight: bold; margin-bottom: 12px; letter-spacing: .1em; }
       body.log   #out     { display: block; white-space: pre-wrap; font: 12px/1.5 "Courier New", Courier, monospace; background: #050505; border: 0; padding: 14px; height: calc(100vh - 110px); overflow: auto; }
+
+      /* Keep the success indicator visible without covering the log output. */
+      body.log.done #success {
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        gap: 12px;
+        padding: 10px 24px;
+      }
+      body.log.done #success-check { width: 32px; height: 32px; }
+      body.log.done #success-check svg { width: 18px; height: 18px; }
+      body.log.done #success-label { font-size: 14px; }
+      body.log.done #out { height: calc(100vh - 170px); }
+      body.log #state { text-align: center;}
 
       .ok   { color: #0f0; }
       .bad  { color: #f44; }
@@ -104,7 +122,7 @@
     </style>
   </head>
   <body>
-      <div id="brand">Afterglow-Afunix <span style="color:#666;margin-left:12px">PS4 · 14.04</span></div>
+      <div id="brand">Afterglow-Afunix <span style="color:#666;margin-left:12px">PS4 14.04</span></div>
 
     <div id="spin"></div>
     <div id="msg">Restart your console</div>
@@ -130,14 +148,15 @@
         firmware: "14.04",
         h1: "0",
         repl: "1",
-        verbose: "1",
+        verbose: "0",
         slots: "5000000",
         primattempts: "3",
         strict: "1",
         probes: "16",
         payload: "goldhen",
+		payloadUrl: "payload.bin",
         patch: "1",
-        log: "0",
+        log: "1",
         telemetry: "0"
       });
       window.selectedPayload = "goldhen";
@@ -161,7 +180,7 @@
         document.getElementById("msg").textContent =
           "This host is configured for PS4 firmware 14.04 only.";
       } else {
-        document.getElementById("state").textContent = "Afterglow-Afunix · PS4 14.04 · GoldHEN";
+        document.getElementById("state").textContent = "Afterglow-Afunix ¡¤ PS4 14.04 ¡¤ GoldHEN";
         import("./js/jb.js").catch(loaderError);
       }
     </script>
