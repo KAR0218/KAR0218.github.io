@@ -18924,14 +18924,7 @@ function makeRpc(worker) {
                     td: td ? { closed: td.closed, nb_closed: td.nb_closed, EXC: td.EXC || null } : null,
                 };
             };
-            // Keep only stage milestones and actionable diagnostics in the
-            // on-screen log. The detailed per-attempt CK trace is intentionally
-            // suppressed; it remains available by re-enabling verbose logging.
-            const CK_LOG_KEEP = /^(?:H4-|AA\d+-(?:BOOT|FATAL|HALT|MAP-OK|PLAN-OK|SR-VERDICT|SR-STOP|SR-EXC|GATE-VERDICT|WPRE-FAIL|WRAP-ABORT|WRAP-HALT|TRIPLE-DONE|FREEB-HALT|WMAP-HALT|KERNEL-HIT|CRED-HIT|ELF-HIT|R1-TIMEOUT|R-WIN-FAIL|R-WIN|R-UCRED|R-ROOT|DX-VERDICT|R-NOWRITE|R-NOPROC|KX0-HUNT-ERR|KX9-VERDICT|KX9-ALREADY|KXW-REFUSED|KXW5-VERDICT|KX-EXC|KX-SKIP|PHYS-READ|EXC|TEARDOWN|DRAIN|NO-CLOSE|CLOSE|NB-CLOSE|NB-DONE|TEARDOWN-EXC|END))$/;
-            const CK_LOG_ERROR = /(?:FAIL|FATAL|HALT|EXC|ABORT|TIMEOUT|REFUSED|MISMATCH|ERROR)/i;
             window.__gr1404Log = function (tag, detail) {
-                const tagText = String(tag);
-                if (!CK_LOG_KEEP.test(tagText) && !CK_LOG_ERROR.test(tagText)) return;
                 markQuiet(tag, detail);
                 if (ckBuf) {
                     const s = tag + (detail == null || detail === "" ? "" : "  " + detail);
@@ -19677,7 +19670,7 @@ function makeRpc(worker) {
         // has actually entered the socket teardown. This rejects too-early
         // suspends that would double-free a still-live entry and panic. Pass
         // ?strict=0 to fall back to the looser poll_err+worker-in-delete gate.
-        const STRICT_TCP = params.get("strict") !== "0";
+		const STRICT_TCP = params.get("strict") !== "0";
         const YIELD_CAP = params.has("yields")
             ? parseInt(params.get("yields"), 10) : 64;
 
@@ -22100,9 +22093,9 @@ function makeRpc(worker) {
                                         ? e.message : String(e));
                                 }
 
-                                // Legacy stage-10 payload.bin fetch/map/launch path removed.
+								// Legacy stage-10 payload.bin fetch/map/launch path removed.
                                 // H4.load(kind) is the sole payload loader for this host.
-                                }
+								}
                             }
                             }
                         } catch (e) {
