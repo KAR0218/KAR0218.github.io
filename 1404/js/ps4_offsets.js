@@ -452,7 +452,7 @@ PS4["13.50"] = {
   k_prison0: 0x1a5c0c0,
   k_rootvnode: 0x2136e90,
   kpatch: "1350.bin",
-  payload: "./payload.bin",
+  payload: "payload.bin",
 };
 
 PS4["13.52"] = Object.assign({}, PS4["13.50"], {
@@ -474,7 +474,7 @@ PS4["13.52"] = Object.assign({}, PS4["13.50"], {
   k_kl_lock: 0xe6c60,
   k_evf_cv: 0x785228,
   kpatch: "1352.bin",
-  payload: "./goldhen.bin",
+  payload: "payload.bin",
   fw_status:
     "state=663-LIVE-on-hardware shares=13.50 (webkit+libkernel) " +
     "kernel_rvas=MEASURED-from-kernel_1352.elf (kdump5 tier1 36MB pass=39/0, " +
@@ -572,7 +572,7 @@ PS4["14.00"] = Object.assign({}, PS4["13.52"], {
 /* 14.02 inherits the userland offsets from 14.00 (byte-identical WebKit to
    13.52/14.00; every gadget is byte-checked before use). Its kernel offsets,
    bootstrap and 15 patch sites live in js/afterglow.js, ported from
-   https://github.com/mansoor0x/sps. HEN uses ./hen_1404.bin, which
+   https://github.com/mansoor0x/sps. HEN uses hen_1404.bin, which
    covers 4.74-14.04 including all 14.02 (0x57a) dispatchers. */
 PS4["14.02"] = Object.assign({}, PS4["14.00"], {
   alias_of: "13.52-webkit",
@@ -662,7 +662,7 @@ PS4["13.02"] = Object.assign({}, PS4["13.00"], {
   k_prison0: 0x1a5c0c0,
   k_rootvnode: 0x2136e90,
   kpatch: "1302.bin",
-  payload: "./payload.bin",
+  payload: "payload.bin",
   fw_status:
     "state=663-JB+KPATCH-PROVEN-on-hw-pass=51 shares=13.00 (webkit+libkernel, PRIMITIVE-OK) " +
     "kernel_rvas=MEASURED-from-kernel_1302.elf (16/16 GO) same-kernel-as=13.04 " +
@@ -688,7 +688,7 @@ PS4["13.04"] = Object.assign({}, PS4["13.00"], {
   k_prison0: 0x1a5c0c0,
   k_rootvnode: 0x2136e90,
   kpatch: "1302.bin",
-  payload: "./payload.bin",
+  payload: "payload.bin",
   fw_status:
     "state=663-JB+KPATCH-via-13.02(pass=51) shares=13.00 (webkit+libkernel, PRIMITIVE-OK) " +
     "kernel_rvas=SAME-KERNEL-AS-13.02 (measured from kernel_1302.elf, 16/16 GO) " +
