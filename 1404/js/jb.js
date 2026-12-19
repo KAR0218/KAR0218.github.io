@@ -70,7 +70,11 @@ function terse(s) {
 const SHOW_LOG = params.get("log") === "1";
 if (SHOW_LOG && document.body) document.body.className = "log";
 function finishUI(ok) {
-  if (SHOW_LOG || !document.body) return;
+  if (!document.body) return;
+  if (SHOW_LOG) {
+    document.body.classList.add(ok ? "done" : "fail");
+    return;
+  }
   document.body.className = ok ? "done" : "fail";
 }
 /* mark() posts every line with an XMLHttpRequest, which on this console is
