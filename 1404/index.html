@@ -1,9 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" manifest="Cache.manifest">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Afterglow-AfUnix | PS4 14.04 GoldHEN</title>
+	<script>
+      if (window.applicationCache.status === 0) {window.location.replace("cache.html");}
+    </script>
     <style>
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
       html, body { min-height: 100%; background: #000; color: #fff; font: 14px/1.7 "Courier New", Courier, monospace; }
