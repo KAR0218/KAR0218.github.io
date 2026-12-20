@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Karo Host For PS4 505 &amp; 672 &amp; 7.XX - 14.02</title>
+<title>Karo Host For PS4 (5.05 - 14.04) & PS5 (3.xx - 13.60)</title>
 <style>
 body {
+  position:relative;
   margin:0; min-height:100vh; padding:0 12px 18px;
+  display:flex; flex-direction:column;
   background-color:#1A1920; color:#FFFFFF;
   font-family:"Times New Roman", Times, serif;
 }
@@ -20,8 +22,8 @@ button:hover {
   box-shadow:0 5px 50px 0 white; color:white !important;
   border-radius:10px; background-color:#0F0F53;
 }
-#clock { float:right; margin-right:2.25%; margin-top:18px; font-weight:bold; font-size:28px; color:white; }
-#date { float:left; margin-left:1.25%; margin-top:18px; font-weight:bold; font-size:28px; color:white; }
+#clock { position:absolute; top:18px; right:2.25%; font-weight:bold; font-size:28px; color:white; }
+#date { position:absolute; top:18px; left:1.25%; font-weight:bold; font-size:28px; color:white; }
 #msgs2 {
   display:block; width:100%; box-sizing:border-box;
   margin:8px auto 12px; padding:0;
@@ -30,6 +32,13 @@ button:hover {
 }
 .page-title { font-size:25px; text-align:center; color:yellow; text-shadow:4px 4px 4px black; margin:8px 0 12px; }
 .host-menu { text-align:center; max-width:1250px; margin:0 auto; }
+ .platform-menu { text-align:center; max-width:900px; margin:55px auto 0; }
+.platform-menu button { width:300px; min-height:110px; font-size:34px; color:yellow; }
+.platform-menu button small { display:block; font-size:20px; color:#A8F0AE; margin-top:8px; }
+.ps4-interface { max-width:1250px; margin:0 auto; }
+.home-nav { text-align:center; margin:12px auto 18px; }
+.home-nav button { width:220px; color:yellow; background:rgba(0,0,0,0.65); }
+
 .quick-tools,.firmware-groups,.other-tools,.wobkot-row { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:2px; margin:8px auto 14px; }
 .wobkot-row { justify-content:center; align-items:center; width:100%; margin:8px auto 10px; }
 .other-tools { width:100%; max-width:1100px; margin-left:auto; margin-right:auto; }
@@ -40,7 +49,7 @@ button:hover {
 .back-button { color:white; background-color:#333; }
 .section-title { color:yellow; font-size:20px; text-align:center; margin:16px 0 6px; text-shadow:3px 3px 3px black; }
 .content {
-  width:80%; margin:24px auto 0; background:rgba(0,0,0,0.5); color:white;
+  width:80%; margin:auto auto 0; background:rgba(0,0,0,0.5); color:white;
   font-size:25px; text-align:center; border-radius:30px; padding:28px 20px;
   line-height:40px;
 }
@@ -67,9 +76,7 @@ button:hover {
     flex-basis: 100%;
     height: 0;
 }
-#msgs2 {
-    clear: both;
-}
+
 </style>
 <script>
 function showDate() {
@@ -86,6 +93,20 @@ function showGroup(id) {
 function showMain() {
   document.querySelectorAll('.group-page').forEach(el => el.hidden = true);
   document.getElementById('main-menu').hidden = false;
+  document.getElementById('msgs2').textContent = 'PS4 Menu';
+}
+
+function showPS4() {
+  document.getElementById('platform-menu').hidden = true;
+  document.getElementById('ps4-interface').hidden = false;
+  showMain();
+}
+
+function showHome() {
+  document.querySelectorAll('.group-page').forEach(el => el.hidden = true);
+  document.getElementById('main-menu').hidden = false;
+  document.getElementById('ps4-interface').hidden = true;
+  document.getElementById('platform-menu').hidden = false;
   document.getElementById('msgs2').textContent = 'Status';
 }
 document.addEventListener('DOMContentLoaded', () => {
@@ -104,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('mouseout', (event) => {
     const item = event.target.closest('[data-description]');
     if (item && !item.contains(event.relatedTarget)) {
-      document.getElementById('msgs2').textContent = 'Status';
+      document.getElementById('msgs2').textContent = document.getElementById('ps4-interface').hidden ? 'Status' : 'PS4 Menu';
     }
   });
 });
@@ -112,8 +133,20 @@ document.addEventListener('DOMContentLoaded', () => {
 </head>
 <body>
 <span id="date"></span><span id="clock"></span>
-<h1 class="page-title">Karo Host For PS4 505 &amp; 672 &amp; 7.XX - 14.02</h1>
+<h1 class="page-title">Karo Host For PS4 (5.05 - 14.04) & PS5 (3.xx - 13.60)</h1>
 <h1 id="msgs2">Status</h1>
+
+<div id="platform-menu" class="platform-menu">
+  <button class="host-button" onclick="showPS4()"><b>PS4</b><small>5.05 - 14.04 firmware</small></button>
+  <a href="PS5/index.html" class="host-link" data-description="PS5 Host for 3.xx - 13.60 firmware">
+    <button class="host-button"><b>PS5</b><small>3.xx - 13.60 firmware</small></button>
+  </a>
+</div>
+
+<div id="ps4-interface" class="ps4-interface" hidden>
+  <div class="home-nav">
+    <button class="host-button" onclick="showHome()"><b>Back to Home</b></button>
+  </div>
 
 <div id="main-menu" class="host-menu">
   <div class="section-title">Quick Tools</div>
@@ -190,6 +223,8 @@ document.addEventListener('DOMContentLoaded', () => {
 <a href="G900/index.html" class="host-link" data-description="Karo Host auto Exploit + Goldhen V2.4b18.9 + New Webkit PSFree For 900"><button class="host-button" style="color:yellow"><b>Goldhen900</b></button></a>
 <a href="http://karo218.ir/esp900tr/index.html" class="host-link" data-description="ESP host (ps4trainer + goldhen + webrte + binloader) Host For 900"><button class="host-button" style="color:white"><b>ESP900tr</b></button></a></div>
 </section>
+
+</div>
 
 <div class="content">
   <span class="yellow">Designed, Ported and Compiled by :</span>&nbsp;&nbsp;
