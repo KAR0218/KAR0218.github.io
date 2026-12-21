@@ -1,7 +1,4 @@
 (function () {
-  // H4 -- generic 14.04 payload loader.
-  // The payload file path is supplied exclusively by index.html through
-  // window.__gr1404Config.payloadUrl. No binary allowlist is applied.
   var H = { bin: null, map: null, fd: -1, size: 0, done: 0,
             ready: false, started: false, entry: 0, chunks: 0, kind: "hen" };
   var PAGE = 0x1000, BSS_GUARD = 0x4000;
@@ -87,23 +84,11 @@
       catch (e) { fail("Payload request could not start: " + (e && e.message ? e.message : e)); }
     });
   };
-
-  // NOTE: the METHOD is mapit(); H.map stays the ADDRESS.
-  // Naming both `map` made H.check() dereference a function
-  // whenever it ran before the mapping existed.
   H.mapit = function () {
     if (!H.bin || !H.size) return "run H4.load() first";
     if (H.map) return "already mapped at " + H.map;
     if (H.size < H.bin.length + BSS_GUARD || (H.size % PAGE) !== 0)
       return "invalid dynamic mapping size";
-    // jitshm_create (533) answers EPERM at uid 1 -- MEASURED this boot, this
-    // process: rc -1 errno 1. Also MEASURED this boot, same process:
-    //   mmap(0, 0x4000, RWX, MAP_ANON|MAP_PRIVATE, -1, 0) -> 0x2007fc000 errno 0
-    //   mmap(0, 0x4000, RW , MAP_ANON|MAP_PRIVATE, -1, 0) -> ok, then
-    //   mprotect(addr, 0x4000, 7) -> rc 0, and 48 31 c0 c3 written into the
-    //   +X page read back byte-exact.
-    // So allocate anonymously. Resolve the veneers exactly the way the probe
-    // did -- a real libkernel veneer through callAddr, never scRaw/scAny.
     function veneerAt(rva) {
       var ad = libkernelBase.add32(rva >>> 0), v = p.read8(ad);
       if ((v.low & 0x00ffffff) !== 0xc0c748 || (v.hi >>> 24) !== 0x49) return null;
@@ -193,13 +178,6 @@
   H.go = function (confirm) {
     if (!H.ready) return "H4.check() has not passed";
     if (confirm !== "LAUNCH") return "pass the string LAUNCH to start it";
-    // ⛔ HEN restarts SceShellUI, which kills this process, which runs
-    // fdescfree, which runs the blockpool destructor 82627DA0 on every pool
-    // the fire left open. On 2026-12-05 that panicked the console with
-    // "failed to free DMEM: 2" AFTER a completely successful install. The
-    // fire's SAFE RELEASE stage zeroes pool+0x48/+0x4C so 82627df0 takes its
-    // jle and the destructor never calls 82478320. Refuse to launch until it
-    // has reported SAFE-TO-DIE.
     if (window.__SR_SAFE !== true) {
       var srv = (window.__SR && window.__SR.VERDICT) || "never ran";
       L("GO", "REFUSED: safe release is " + srv);
