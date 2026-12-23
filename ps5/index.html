@@ -352,6 +352,7 @@ function load_save(){
 
 
 function load_link() {
+
     var url = localStorage.getItem("url");
 
     if (!url) {
@@ -367,11 +368,7 @@ function load_link() {
         url = "http://" + url;
     }
 
-    // Add trailing slash only when needed
-    if (!url.endsWith("/")) {
-        url += "/";
-    }
-
+    // Preserve the exact saved path and filename
     window.location.href = url;
 }
 
