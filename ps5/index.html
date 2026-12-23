@@ -88,7 +88,7 @@ body{
 
 .nav{
     display:grid;
-    grid-template-columns:repeat(4, 1fr);
+    grid-template-columns:repeat(12, 1fr);
     gap:10px;
     margin:24px 0;
 }
@@ -114,7 +114,7 @@ body{
 /* Dedicated Wobkot entry */
 .nav button.wobkot{
     grid-column:auto;
-	grid-column:span 2;
+	grid-column:span 4;
     height:76px;
     background:#174d36;
     border:1px solid #35a66f;
@@ -123,6 +123,7 @@ body{
     font-weight:700;
     line-height:1.35;
 }
+
 .nav button.wobkot small{
     display:block;
     margin-top:3px;
@@ -133,6 +134,10 @@ body{
 .nav button.wobkot:hover{
     background:#206b49;
     border-color:#58ce91;
+}
+
+.nav button:not(.wobkot){
+    grid-column:span 3;
 }
 
 .card{
@@ -261,6 +266,13 @@ p{
             onclick="window.location.href='https://kar0218.github.io/ps5/wobkot/index.html';">
             Wobkot Host — PS4 + PS5
             <small>PS4: 9.00–14.02 &nbsp;|&nbsp; PS5: Offset table 3.00–13.60*</small>
+        </button>
+		<button
+            type="button"
+            class="wobkot"
+            onclick="window.location.href='https://kar0218.github.io/ps5/elnino/index.html';">
+            Elnino Host — PS5
+            <small>PS5: Offset table 14.00–14.23*</small>
         </button>
 		<button
             type="button"
