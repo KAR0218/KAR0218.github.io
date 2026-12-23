@@ -1,0 +1,25 @@
+CACHE MANIFEST 
+
+CACHE: 
+index.html
+cache.html
+payloads/pldmgr_v0.6.6.elf
+src/kernel.js
+src/lapse.js
+src/main.js
+src/misc.js
+src/thread.js
+src/userland.js
+src/worker.js
+src/ps5/elfldr.elf
+src/ps5/impl.js
+src/ps5/kexp.bin
+src/ps5/relapse.js
+
+NETWORK: 
+* 
+
+SETTINGS:  
+prefer-online  
+
+# 2026-12-09 12:01:00
