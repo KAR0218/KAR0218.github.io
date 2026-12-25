@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0d0b" />
+  <title>Exlpo | 14.05</title>
+
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{min-height:100%;background:#000;color:#fff;font:14px/1.7 "Courier New",Courier,monospace}
+    body{min-height:100vh;background:#000}
+    #brand{min-height:56px;padding:18px 24px;border:0;background:transparent;display:flex;align-items:center;gap:8px;font:12px "Courier New",Courier,monospace;letter-spacing:.08em;color:#444;text-transform:none}
+    #brand .brand-mark{display:none}
+    #brand b{color:#666;font-weight:normal}
+    #brand .brand-sep{margin-left:auto;color:#444;font-size:10px;letter-spacing:.08em}
+    #spin{position:fixed;top:calc(50% + 20px);left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border:4px solid #1a1a1a;border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;box-shadow:none}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    #loader-hint{position:fixed;top:calc(50% + 61px);left:50%;width:min(440px,calc(100% - 44px));transform:translateX(-50%);text-align:center;color:#555;font:10px/1.8 "Courier New",Courier,monospace;letter-spacing:.08em;text-transform:uppercase}
+    #msg{position:fixed;top:50%;left:0;right:0;transform:translateY(-50%);padding:0 24px;text-align:center;font:14px/1.7 "Courier New",Courier,monospace;letter-spacing:.1em;text-transform:uppercase;color:#f44;display:none}
+    #success{position:fixed;top:50%;left:50%;inset:auto;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:0 24px}
+    #success-check{width:72px;height:72px;border-radius:50%;background:#0f0;display:flex;align-items:center;justify-content:center;animation:popIn .4s cubic-bezier(.175,.885,.32,1.275) both;box-shadow:none}
+    #success-check svg{width:38px;height:38px;stroke:#000;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    #success-check svg polyline{stroke-dasharray:50;stroke-dashoffset:50;animation:drawCheck .35s ease .3s forwards}
+    #success-label{font-size:25px;font-weight:bold;letter-spacing:.15em;text-transform:uppercase;color:#0f0;animation:fadeUp .4s ease .2s both}
+    #success-sub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#555;animation:fadeUp .4s ease .35s both}
+    @keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+    @keyframes drawCheck{to{stroke-dashoffset:0}}
+    @keyframes fadeUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+    #wrap{display:none;max-width:none;margin:0;padding:24px}
+    #result{display:none;margin:0 0 14px;padding:0;border:0;border-radius:0;font:bold 11px/1.6 "Courier New",Courier,monospace;letter-spacing:.08em;text-align:center;text-transform:uppercase;background:transparent}
+    #result.ok{color:#0f0}#result.bad{color:#f44}
+    #state,#out{display:none}
+    .ok{color:#0f0}.bad{color:#f44}.warn{color:#fc0}
+    code{color:#fff;background:#222;padding:2px 4px;border-radius:0}
+    body.done #spin,body.fail #spin,body.done #loader-hint,body.fail #loader-hint{display:none}
+    body.done #success{display:flex}body.fail #msg{display:block}
+    body.log #spin,body.log #msg,body.log #success,body.log #loader-hint{display:none}
+    body.log #wrap{display:block;margin:0;padding:24px;background:transparent;border:0;border-radius:0;box-shadow:none}
+    body.log #result{display:block}
+    body.log #state{display:block;font-size:20px;font-weight:bold;margin:0 0 12px;letter-spacing:.1em;color:#fff;text-align:left;text-transform:uppercase}
+    body.log #out{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#050505;border:0;border-radius:0;padding:14px;height:calc(100vh - 110px);max-height:none;overflow:auto;color:#ddd;font:12px/1.5 "Courier New",Courier,monospace}
+    body.log.done #success{position:relative;top:auto;left:auto;inset:auto;transform:none;display:flex;flex-direction:row;justify-content:center;gap:12px;padding:10px 24px}
+    body.log.done #success-check{width:32px;height:32px}
+    body.log.done #success-check svg{width:18px;height:18px}
+    body.log.done #success-label{font-size:14px}
+    body.log.done #out{height:calc(100vh - 170px)}
+    @media(max-width:600px){#brand{min-height:52px;padding:16px;font-size:10px}#brand .brand-sep{font-size:8px}body.log #wrap{margin:0;padding:16px}body.log #out{height:calc(100vh - 100px);font-size:10px}body.log.done #out{height:calc(100vh - 150px)}#success-label{font-size:19px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important}}
+  </style>
+</head><body class="log">
+  <header id="brand"><span class="brand-mark" aria-hidden="true"><span>Exlpo</span></span><span>Exlpo <b>GOLDHEN</b></span><span class="brand-sep">PS4 HOST · 14.05</span></header>
+  <div id="spin" role="status" aria-label="Loader in esecuzione"></div>
+  <div id="loader-hint">Loading... do not reload the page</div>
+  <div id="msg" role="alert">Restart the console</div>
+  <div id="success" role="status">
+    <div id="success-check" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="4,13 9,18 20,7" /></svg></div>
+    <div id="success-label">Startup complete</div>
+    <div id="success-sub">Exlpo CONSOLE READY</div>
+  </div>
+  <div id="wrap"><div id="result" role="status" aria-live="assertive"></div><div id="state"></div><div id="out"></div></div>
+<script src="main.js"></script></body>
+</html>
