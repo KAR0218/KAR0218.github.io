@@ -295,7 +295,7 @@ function is_heap_pointer(x) {
   // exceeded the old 0x1003000000 ceiling (observed bucket 0x1003060670 and
   // face buffer 0x100390dc00 on 14.20). Keep the huge gap below the 0x800000000
   // module region excluded.
-  return x >= 0x1000000000 && x < 0x1010000000 && x % 8 === 0;
+  return x >= 0x1000000000 && x < 0x1080000000 && x % 8 === 0;
 }
 
 function is_module_base(x) {

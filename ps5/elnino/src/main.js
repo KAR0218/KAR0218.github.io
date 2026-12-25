@@ -8,7 +8,11 @@ window.onerror = function (message, source, line, column, error) {
     msg += `\n@${source}:${line}:${column}`;
   }
 
+  if (typeof logger !== 'undefined' && logger.error) {
   logger.error(msg);
+	} else {
+  console.error(msg);
+	}
   return true;
 };
 
@@ -21,7 +25,12 @@ window.onunhandledrejection = function (event) {
     msg += `\n${err.stack}`;
   }
 
+  if (typeof logger !== 'undefined' && logger.error) {
   logger.error(msg);
+	} else {
+  console.error(msg);
+	}
+  event.preventDefault();
 };
 //#endregion
 
@@ -118,9 +127,9 @@ async function main() {
   await load_script('src/firmware/impl.js');
   await load_script('src/webkit/arw.js');
   const bootScript = /(?:\?|&)(?:full|debug|slow)=1\b/.test(window.location.search)
- ? 'src/native/boot.original.js'
- : 'src/native/boot.fast.js';
- await load_script(bootScript);
+	? 'src/native/boot.original.js'
+	: 'src/native/boot.fast.js';
+  await load_script(bootScript);
   await load_script('src/native/rop.js');
   await load_script('src/native/call.js');
   await load_script('src/native/arena.js');
@@ -136,6 +145,30 @@ async function main() {
 
   show_success();
   logger.info(`pid = ${result.verdict}`);
+
+  // Chain is done and elfldr is up on 127.0.0.1:9021.
+  // Auto-load Payload Manager from the local host.
+  try {
+    const pmUrl = new URL(
+      './payloads/pldmgr_v0.6.6.elf',
+      window.location.href
+    ).href;
+
+    const dest =
+      'http://127.0.0.1:9021/?uri=' + encodeURIComponent(pmUrl);
+
+    logger.info('');
+    logger.info('=== Jailbreak complete — loading PS5 Payload Manager v0.6.6 now… ===');
+    logger.info(`Payload URL: ${pmUrl}`);
+    logger.info(`via elfldr: ${dest}`);
+
+    setTimeout(() => {
+      window.location.href = dest;
+    }, 3000);
+
+  } catch (e) {
+    logger.error(`pldmgr autoload: ${(e && e.message) || e}`);
+  }
 }
 //#endregion
 
@@ -175,4 +208,12 @@ function show_success() {
 }
 //#endregion
 
-main().catch((error) => logger.error((error && error.stack) || error));
+main().catch((error) => {
+  const msg = (error && error.stack) || error;
+
+  if (typeof logger !== 'undefined' && logger.error) {
+    logger.error(msg);
+  } else {
+    console.error(msg);
+  }
+});

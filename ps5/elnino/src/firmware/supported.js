@@ -8,4 +8,4 @@
 // must also exist:
 //   src/firmware/offsets/<version>.js
 //   src/firmware/calibration/<version>.js
-const SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23'];
+const SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40', '14.42'];

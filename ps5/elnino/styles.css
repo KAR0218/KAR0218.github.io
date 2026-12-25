@@ -253,7 +253,7 @@ h2 { margin: 0; font-size: 15px; font-weight: 750; letter-spacing: -0.02em; }
   color: #67e8a0;
   font-size: 17px;
   font-weight: 700;
-  text-align: center; display: none !important; 
+  text-align: center;
 }
 
 .empty-state { margin: 0; color: var(--muted); color: #b8c4d2 !important; }
