@@ -1,0 +1,14 @@
+CACHE MANIFEST
+# Exlpo PS4 14.05 - 26-12-2026
+
+CACHE:
+./
+index.html
+cache.html
+goldhen.bin
+rpc_worker.js
+main.js
+f.ttf
+
+NETWORK:
+*

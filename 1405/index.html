@@ -1,11 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" manifest="Cache.manifest">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#0a0d0b" />
   <title>Exlpo | 14.05</title>
-
+  <script>
+     if (window.applicationCache.status === 0) {window.location.replace("cache.html");}
+   </script>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{min-height:100%;background:#000;color:#fff;font:14px/1.7 "Courier New",Courier,monospace}
