@@ -1585,7 +1585,7 @@ function beacon(tag, data) {
   // On-screen step mirror (runs regardless of the network buffer state / PROBE_SEND).
   if (typeof screen_step === 'function') screen_step(tag, data);
 
-  if (beacon_count >= BEACON_CAPACITY) return;
+   if (beacon_count >= BEACON_CAPACITY) flush_beacons();
 
   const index = beacon_count;
   beacon_client_seq++;
