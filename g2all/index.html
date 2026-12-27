@@ -3,7 +3,16 @@
 <head>
 <title>Karo Host Auto Exploit GoldHen PS4 5.05 & 6.72 & (7.XX - 14.02) FW</title>
 <script>
-      if (window.applicationCache.status === 0) {window.location.replace("cache.html");}
+      var appCache = window.applicationCache;
+
+      if (appCache.status === 0) {
+          window.location.replace("cache.html");
+      }
+
+      appCache.addEventListener("updateready", function () {
+          appCache.swapCache();
+          window.location.replace("cache.html");
+      });
 </script>
 <style>
 html,body{margin:0;width:100%;height:100%;background:#111;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden;}
