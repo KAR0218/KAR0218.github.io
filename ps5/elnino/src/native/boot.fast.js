@@ -732,13 +732,13 @@ async function boot_native_stage(handoff) {
       if (phaseQuiet) return;
       checkpoint_write(name, 'pre');
       beacon('PROBE-PRE', name);
-      flush_beacons();
+      //flush_beacons();
     };
     const probePost = (name, extra = '') => {
       if (phaseQuiet) return;
       checkpoint_write(name, 'post', extra);
       beacon('PROBE-POST', extra ? name + '|' + extra : name);
-      flush_beacons();
+      //flush_beacons();
     };
 
     // Step 1: capture a real FreeBSD jmp_buf via the one-argument K1 wrapper.
