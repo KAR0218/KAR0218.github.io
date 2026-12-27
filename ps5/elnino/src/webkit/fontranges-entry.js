@@ -2,6 +2,7 @@
 // Reads for locate_stage + the 64 KiB GOT scan + the native pivot/syscall setup
 // consume more than the old 160 P45 cycles; 256 leaves headroom without tripling canvas count.
 const FR_MAX_CYCLES = 256;
+const FR_SPRAY_KEEP = 8;
 // Per-firmware constants. The 14.00 values were measured on a retail 14.00
 // console (2026-12-22) relative to the module base leaked by the corrupted
 // object's vtable; that base was cross-confirmed by two independent
@@ -176,6 +177,8 @@ function fr_sync_cycle(d) {
   } catch (e) {
     fr_log('S' + s + '-X', e.name);
   }
+  const dropIdx = s - 1 - FR_SPRAY_KEEP;
+  if (dropIdx >= 1 && fr_spray[dropIdx]) fr_spray[dropIdx].length = 0;
   return s;
 }
 
