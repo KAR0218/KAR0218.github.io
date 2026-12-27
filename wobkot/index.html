@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wobkot PS4 Host</title>
 <script>
-      if (window.applicationCache && window.applicationCache.status === window.applicationCache.UNCACHED) {
-        window.location.replace("cache.html");
+      var appCache = window.applicationCache;
+
+      if (appCache.status === 0) {
+          window.location.replace("cache.html");
       }
+
+      appCache.addEventListener("updateready", function () {
+          appCache.swapCache();
+          window.location.replace("cache.html");
+      });
 </script>
 <style>
 
