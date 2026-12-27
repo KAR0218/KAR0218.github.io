@@ -1585,7 +1585,10 @@ function beacon(tag, data) {
   // On-screen step mirror (runs regardless of the network buffer state / PROBE_SEND).
   if (typeof screen_step === 'function') screen_step(tag, data);
 
-   if (beacon_count >= BEACON_CAPACITY) flush_beacons();
+  // Ring full: drain it to the network in one batch and keep buffering, rather
+  // than dropping telemetry. Lets the hot path buffer instead of flushing every
+  // step (see probePost in boot.fast.js) without ever losing a beacon.
+  if (beacon_count >= BEACON_CAPACITY) flush_beacons();
 
   const index = beacon_count;
   beacon_client_seq++;
