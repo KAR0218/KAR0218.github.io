@@ -87,6 +87,7 @@ const SCREEN_STEPS = [
   ['p12esc2-proc', 'Kernel: process credentials'],
   ['p12esc-proc', 'Kernel: process credentials'],
   ['p12esc2-sdk-rw', 'Kernel: read/write established'],
+  ['p12fd-cpupin', 'Kernel: CPU affinity pinned'],
   // ── jitshm RWX code execution ──
   ['p12fd-jitshm533', 'jitshm: create'],
   ['p12fd-jitshm534', 'jitshm: RWX alias'],
