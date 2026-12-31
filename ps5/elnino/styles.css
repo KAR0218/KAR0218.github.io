@@ -210,6 +210,9 @@ h2 { margin: 0; font-size: 15px; font-weight: 750; letter-spacing: -0.02em; }
 
 .console-status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-bright); }
+.status-dot.status-ok { background: #67e8a0; box-shadow: 0 0 8px rgba(103, 232, 160, .55); }
+.status-dot.status-warn { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, .45); }
+.status-dot.status-bad { background: #ff6473; box-shadow: 0 0 8px rgba(255, 100, 115, .5); }
 
 .log-output {
   flex: 1;
